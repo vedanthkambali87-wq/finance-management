@@ -1,0 +1,279 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User financial workspace settings and monthly cap configuration.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["INR", "USD", "EUR", "GBP"],
+          "maxLength": 3
+        },
+        "monthlyIncome": {
+          "type": "number"
+        },
+        "monthlySpendLimit": {
+          "type": "number"
+        },
+        "seededDemo": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "currency", "monthlyIncome", "monthlySpendLimit", "seededDemo", "createdAt", "updatedAt"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Parsed and categorized bank or UPI transaction entry.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "month": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^\\d{4}-\\d{2}$"
+        },
+        "merchant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "normalizedMerchant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "amount": {
+          "type": "number"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["debit", "credit"],
+          "maxLength": 10
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Food & Dining",
+            "Groceries",
+            "Transport",
+            "Shopping",
+            "Bills & Utilities",
+            "Subscriptions",
+            "Entertainment",
+            "Health",
+            "Transfers",
+            "Income",
+            "Other"
+          ],
+          "maxLength": 40
+        },
+        "channel": {
+          "type": "string",
+          "enum": ["UPI", "Card", "NetBanking", "Bank Transfer", "Cash", "Other"],
+          "maxLength": 20
+        },
+        "accountHint": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "referenceId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "rawSnippet": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "confidence": {
+          "type": "number"
+        },
+        "isRecurring": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "date",
+        "month",
+        "merchant",
+        "normalizedMerchant",
+        "amount",
+        "type",
+        "category",
+        "channel",
+        "accountHint",
+        "referenceId",
+        "rawSnippet",
+        "confidence",
+        "isRecurring",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CategoryBudget": {
+      "title": "CategoryBudget",
+      "description": "Monthly spending cap and overspending alert threshold per category.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "month": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^\\d{4}-\\d{2}$"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Food & Dining",
+            "Groceries",
+            "Transport",
+            "Shopping",
+            "Bills & Utilities",
+            "Subscriptions",
+            "Entertainment",
+            "Health",
+            "Transfers",
+            "Other"
+          ],
+          "maxLength": 40
+        },
+        "limitAmount": {
+          "type": "number"
+        },
+        "alertThresholdPct": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "month", "category", "limitAmount", "alertThresholdPct", "createdAt", "updatedAt"]
+    },
+    "CategorizationRule": {
+      "title": "CategorizationRule",
+      "description": "Custom keyword rule for auto-categorizing merchants in SMS and statements.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "pattern": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "matchType": {
+          "type": "string",
+          "enum": ["contains", "exact"],
+          "maxLength": 16
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Food & Dining",
+            "Groceries",
+            "Transport",
+            "Shopping",
+            "Bills & Utilities",
+            "Subscriptions",
+            "Entertainment",
+            "Health",
+            "Transfers",
+            "Income",
+            "Other"
+          ],
+          "maxLength": 40
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "pattern", "matchType", "category", "isActive", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user workspace configuration and global monthly budget limits."
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/Transaction" },
+      "description": "Parsed UPI and bank transactions belonging to a single user."
+    },
+    "/users/{userId}/budgets/{budgetId}": {
+      "schema": { "$ref": "#/entities/CategoryBudget" },
+      "description": "Per-category monthly spend caps and alert thresholds."
+    },
+    "/users/{userId}/rules/{ruleId}": {
+      "schema": { "$ref": "#/entities/CategorizationRule" },
+      "description": "Custom merchant matching rules for deterministic auto-categorization."
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "ClearLedger",
+  "description": "Auto Expense Categorizer that parses UPI and bank SMS or statements, auto-categorizes spending, and surfaces monthly insights and overspending alerts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
