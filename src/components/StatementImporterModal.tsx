@@ -25,6 +25,7 @@ interface StatementImporterModalProps {
   defaultMonth: string;
   currency: CurrencyCode;
   rules: CategorizationRule[];
+  initialRawText?: string;
   onSaveTransactions: (drafts: ParsedTransactionDraft[]) => Promise<number | undefined>;
   onCreateRule: (
     pattern: string,
@@ -39,6 +40,7 @@ export const StatementImporterModal: React.FC<StatementImporterModalProps> = ({
   defaultMonth,
   currency,
   rules,
+  initialRawText,
   onSaveTransactions,
   onCreateRule,
 }) => {
@@ -48,6 +50,13 @@ export const StatementImporterModal: React.FC<StatementImporterModalProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [drafts, setDrafts] = useState<ParsedTransactionDraft[]>([]);
   const [ruleToast, setRuleToast] = useState<string | null>(null);
+
+  React.useEffect(() => {
+    if (isOpen && initialRawText) {
+      setRawText(initialRawText);
+      setErrorMsg(null);
+    }
+  }, [isOpen, initialRawText]);
 
   if (!isOpen) return null;
 

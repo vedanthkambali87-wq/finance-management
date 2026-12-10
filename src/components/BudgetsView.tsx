@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Check, Save } from 'lucide-react';
 import {
-  CATEGORY_COLOR_MAP,
   MonthlySummaryMetrics,
   formatMoney,
   formatMonthLabel,
   getMonthDays,
   getReferenceElapsedDays,
 } from '../lib/financeAnalytics';
+import { CategoryIconTile } from '../lib/categoryIcons';
 import { BudgetCategory, CurrencyCode, UserProfile } from '../types/finance';
 
 interface BudgetsViewProps {
@@ -212,11 +212,8 @@ export const BudgetsView: React.FC<BudgetsViewProps> = ({
                 return (
                   <tr key={row.category} className="hover:bg-slate-50/60 transition-colors">
                     <td className="py-3 px-6 whitespace-nowrap">
-                      <div className="flex items-center gap-2.5">
-                        <span
-                          className="w-2.5 h-2.5 rounded-xs shrink-0"
-                          style={{ backgroundColor: CATEGORY_COLOR_MAP[row.category] }}
-                        />
+                      <div className="flex items-center gap-3">
+                        <CategoryIconTile category={row.category} size="sm" />
                         <span className="font-medium text-slate-900">{row.category}</span>
                       </div>
                     </td>

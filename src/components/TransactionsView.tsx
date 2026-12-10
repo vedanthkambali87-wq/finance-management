@@ -7,6 +7,7 @@ import {
   TransactionRecord,
 } from '../types/finance';
 import { formatMoney, formatMonthLabel } from '../lib/financeAnalytics';
+import { CategoryIconTile } from '../lib/categoryIcons';
 
 interface TransactionsViewProps {
   month: string;
@@ -266,12 +267,17 @@ export const TransactionsView: React.FC<TransactionsViewProps> = ({
                       <td className="py-2.5 px-4 font-mono text-xs text-slate-600 tabular-nums whitespace-nowrap">
                         {tx.date}
                       </td>
-                      <td className="py-2.5 px-4 min-w-[200px]">
-                        <div className="font-medium text-slate-900">{tx.normalizedMerchant}</div>
-                        <div className="text-xs text-slate-500 truncate max-w-xs">
-                          {tx.accountHint || tx.merchant}
-                          {tx.isRecurring ? ' · Recurring' : ''}
-                          {tx.notes ? ` · ${tx.notes}` : ''}
+                      <td className="py-2.5 px-4 min-w-[220px]">
+                        <div className="flex items-center gap-3">
+                          <CategoryIconTile category={tx.category} size="sm" />
+                          <div className="min-w-0">
+                            <div className="font-medium text-slate-900">{tx.normalizedMerchant}</div>
+                            <div className="text-xs text-slate-500 truncate max-w-xs">
+                              {tx.accountHint || tx.merchant}
+                              {tx.isRecurring ? ' · Recurring' : ''}
+                              {tx.notes ? ` · ${tx.notes}` : ''}
+                            </div>
+                          </div>
                         </div>
                       </td>
                       <td className="py-2.5 px-4 text-xs text-slate-600 whitespace-nowrap">
