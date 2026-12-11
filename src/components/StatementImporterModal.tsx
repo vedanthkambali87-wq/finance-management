@@ -17,6 +17,7 @@ import {
   ParsedTransactionDraft,
 } from '../types/finance';
 import { formatMoney } from '../lib/financeAnalytics';
+import { safeReadJson, splitStatementIntoChunks } from '../lib/apiClient';
 import { SAMPLE_CSV_BATCH, SAMPLE_SMS_BATCH } from '../lib/sampleStatements';
 
 interface StatementImporterModalProps {
@@ -50,6 +51,7 @@ export const StatementImporterModal: React.FC<StatementImporterModalProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [drafts, setDrafts] = useState<ParsedTransactionDraft[]>([]);
   const [ruleToast, setRuleToast] = useState<string | null>(null);
+  const [parseProgress, setParseProgress] = useState<string | null>(null);
 
   React.useEffect(() => {
     if (isOpen && initialRawText) {
@@ -63,8 +65,8 @@ export const StatementImporterModal: React.FC<StatementImporterModalProps> = ({
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 512 * 1024) {
-      setErrorMsg('Please select a CSV or text statement under 512 KB.');
+    if (file.size > 2 * 1024 * 1024) {
+      setErrorMsg('Please select a CSV or text statement under 2 MB.');
       return;
     }
     const reader = new FileReader();
@@ -74,6 +76,7 @@ export const StatementImporterModal: React.FC<StatementImporterModalProps> = ({
       setErrorMsg(null);
     };
     reader.readAsText(file);
+    e.target.value = '';
   };
 
   const handleParse = async () => {
@@ -83,37 +86,55 @@ export const StatementImporterModal: React.FC<StatementImporterModalProps> = ({
     }
     setParsing(true);
     setErrorMsg(null);
+    setParseProgress(null);
     try {
       const activeRules = rules
         .filter((r) => r.isActive)
         .map((r) => ({ pattern: r.pattern, matchType: r.matchType, category: r.category }));
-      const response = await fetch('/api/parse-transactions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          rawText,
-          defaultMonth,
-          customRules: activeRules,
-        }),
-      });
-      const data = (await response.json()) as {
-        transactions?: ParsedTransactionDraft[];
-        error?: string;
-      };
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to parse statements.');
+
+      const chunks = splitStatementIntoChunks(rawText, 40, 12000);
+      const allDrafts: ParsedTransactionDraft[] = [];
+
+      for (let i = 0; i < chunks.length; i++) {
+        if (chunks.length > 1) {
+          setParseProgress(`Batch ${i + 1} of ${chunks.length}`);
+        }
+        const response = await fetch('/api/parse-transactions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            rawText: chunks[i],
+            defaultMonth,
+            customRules: activeRules,
+          }),
+        });
+        const data = await safeReadJson<{
+          transactions?: ParsedTransactionDraft[];
+          error?: string;
+        }>(response);
+
+        if (!response.ok) {
+          throw new Error(data.error || `Failed to parse statements (HTTP ${response.status}).`);
+        }
+
+        const chunkItems = (data.transactions ?? []).map((item, idx) => ({
+          ...item,
+          tempId: `${item.tempId}-${i}-${idx}`,
+        }));
+        allDrafts.push(...chunkItems);
       }
-      const parsed = data.transactions ?? [];
-      if (parsed.length === 0) {
+
+      if (allDrafts.length === 0) {
         setErrorMsg(
           'No debit or credit transactions were detected in that text. Check that amounts and merchants are included.'
         );
       }
-      setDrafts(parsed);
+      setDrafts(allDrafts);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Unable to parse statements.');
     } finally {
       setParsing(false);
+      setParseProgress(null);
     }
   };
 
@@ -243,7 +264,7 @@ export const StatementImporterModal: React.FC<StatementImporterModalProps> = ({
                 {parsing ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    Parsing Statements...
+                    {parseProgress ? `Parsing ${parseProgress}...` : 'Parsing Statements...'}
                   </>
                 ) : (
                   <>

@@ -18,6 +18,7 @@ import {
   formatMonthLabel,
 } from '../lib/financeAnalytics';
 import { CategoryIconTile } from '../lib/categoryIcons';
+import { safeReadJson } from '../lib/apiClient';
 import { SAMPLE_SMS_BATCH } from '../lib/sampleStatements';
 import {
   CurrencyCode,
@@ -96,7 +97,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           })),
         }),
       });
-      const data = (await response.json()) as MonthlyInsightReport & { error?: string };
+      const data = await safeReadJson<MonthlyInsightReport & { error?: string }>(response);
       if (!response.ok) {
         throw new Error(data.error || 'Failed to generate insights.');
       }
